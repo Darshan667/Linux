@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>Linux Command Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky search and topic chips, one readable column of command rows. Deliberately dark, low glare. */
+:root{color-scheme:dark;--bg:#171c22;--panel:#1f262e;--code:#12161b;--line:#303a45;--text:#cbd3da;--dim:#97a3ae;--accent:#8fc7b5;--warn:#e0b573;
+--ui:"Atkinson Hyperlegible",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--size:17px}
+body{background:var(--bg);color:var(--text);font:var(--size)/1.6 var(--ui)}
+.wrap{max-width:860px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.7em;line-height:1.25;margin:0}p{margin:0}.sub{color:var(--dim);margin-top:6px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:14px 10px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;z-index:5;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.row1{display:flex;gap:8px}
+input,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+input{flex:1;min-width:0;padding:8px 12px}input::placeholder{color:var(--dim)}
+button{padding:4px 12px;cursor:pointer}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:.85em}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--code)}
+h2{font-size:1.2em;color:var(--accent);margin:36px 0 10px}
+.item{background:var(--panel);border-radius:8px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.what{font-weight:700}
+.cmd{display:flex;align-items:flex-start;gap:10px;background:var(--code);border-radius:6px;padding:8px 10px}
+code{font-family:var(--mono);font-size:.9em;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd button{font-size:.75em}
+.ex{color:var(--dim)}.warn{color:var(--warn)}
+a{color:var(--accent)}h3{margin:0;font:700 1.3em var(--mono);color:var(--accent)}.syn{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}.task{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}@media (max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto}.chips button{flex:none}}footer{margin-top:36px;color:var(--dim);font-size:.85em}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono&display=swap">
+<div class="wrap">
+<h1>Linux Command Guide</h1>
+<p class="sub">Search for a task or command, read the example and explanation, then copy it. Replace sample names with your own.</p>
+<div class="bar">
+ <div class="row1"><input id="q" type="search" placeholder="Search, e.g. port, delete, grep" aria-label="Search commands">
+ <button id="minus" aria-label="Smaller text">A−</button><button id="plus" aria-label="Larger text">A+</button></div>
+ <div class="chips" id="chips"></div>
+</div>
+<main id="list"></main>
+<footer>Based on the PathNex "Linux Commands" PDF, rewritten and expanded. File names, hosts and users are samples.</footer>
+</div>
+<script id="data" type="text/plain">
+# Files
+List files|ls -lh /var/log|Shows the files in /var/log with owner, date and readable sizes.
+Show hidden files|ls -a ~|Includes files starting with a dot, such as .bashrc.
+Change folder|cd /etc/nginx|Moves you into the nginx settings folder.
+Show current folder|pwd|Prints where you are, for example /home/alex.
+Show the logical path|pwd -L|Inside a link named current, shows the path through the link.
+Show the physical path|pwd -P|Shows the real folder the link points to.
+Create a folder|mkdir backups|Makes a folder named backups.
+Create an empty file|touch notes.txt|Creates notes.txt, or updates its timestamp if it exists.
+Copy a file|cp app.conf app.conf.bak|Keeps a backup before you edit.
+Copy a folder|cp -r site/ site-backup/|Copies the folder and everything in it.
+Rename a file|mv old.txt new.txt|old.txt becomes new.txt.
+Move a file|mv report.txt archive/|Puts report.txt inside the archive folder.
+Delete a file|rm old.log|Removes old.log permanently.|There is no recycle bin.
+Delete without asking|rm -f old.log|Removes it with no confirmation.|Check the name first.
+Delete a folder|rm -r old_builds/|Removes the folder and all its contents.|Run ls old_builds/ first.
+Create a shortcut link|ln -s /var/www/releases/v2 current|"current" now points to the v2 folder.
+Find files by name|find /var/log -type f -name "*.log"|Lists every .log file under /var/log.
+Read a whole file|cat /etc/hosts|Prints the file on screen.
+Read the first lines|head -n 5 access.log|Shows the first 5 lines. The default is 10.
+Read the last lines|tail -n 5 error.log|Shows the newest 5 lines of a log.
+# Permissions
+Change permissions|chmod u+rwx deploy.sh|The owner can now read, write and run the script. u=owner, g=group, o=others.
+Change owner|sudo chown alex app.log|alex now owns app.log.
+Change group|sudo chgrp devops app.log|The devops group now owns app.log.
+Set default permissions|umask 022|New files are usually 644 and new folders 755.
+# Archives
+Create an archive|tar -czvf logs.tar.gz logs/|Packs and compresses the logs folder.
+Extract an archive|tar -xzvf logs.tar.gz|Unpacks it into the current folder.
+Create a bzip2 archive|tar -cjvf logs.tar.bz2 logs/|Uses bzip2 compression in place of gzip.
+Compress one file|gzip big.log|big.log is replaced by big.log.gz.
+Decompress a file|gzip -d big.log.gz|Brings back big.log.
+Zip some files|zip configs.zip nginx.conf app.conf|Puts both files in configs.zip.
+Zip a folder|zip -r site.zip site/|Includes everything inside the folder.
+# Processes
+List processes|ps aux|Shows every running process with CPU and memory use.
+Watch processes live|top|Updates continuously. Press q to quit.
+Find a process ID|pgrep nginx|Prints the IDs of processes matching nginx.
+Stop a process|kill 4321|Asks process 4321 to exit cleanly.
+Force stop a process|kill -9 4321|Ends it immediately.|It cannot save or clean up. Try plain kill first.
+Stop by name|pkill nginx|Stops all processes matching nginx.|Check matches with pgrep first.
+# Search
+Ignore letter case|grep -i "hello" file.txt|Matches hello, Hello and HELLO.
+Hide matching lines|grep -v "DEBUG" app.log|Shows only lines without DEBUG.
+Search a folder|grep -r "listen" /etc/nginx/|Searches every file under the folder.
+List matching files|grep -l "timeout" *.conf|Prints file names only.
+Show line numbers|grep -n "error" app.log|Each match starts with its line number.
+Match whole words|grep -w "port" app.conf|Matches port but not support.
+Count matching lines|grep -c "404" access.log|Prints how many lines contain 404.
+Search two patterns|grep -e "error" -e "warn" app.log|Shows lines with either word.
+Lines after a match|grep -A 3 "Exception" app.log|Shows each match and the next 3 lines.
+Lines before a match|grep -B 3 "Exception" app.log|Shows the 3 lines leading up to each match.
+Lines around a match|grep -C 3 "Exception" app.log|Shows 3 lines on both sides.
+# System
+System details|uname -a|Shows kernel version, hostname and architecture.
+Current user|whoami|Prints your username.
+Free disk space|df -h|Shows how full each filesystem is.
+Folder size|du -sh /var/log|Prints one total for the folder.
+Memory use|free -h|Shows used and available RAM and swap.
+Uptime|uptime|Shows time since boot and load averages.
+CPU details|lscpu|Shows model, cores and architecture.
+PCI devices|lspci|Lists hardware such as network cards.
+USB devices|lsusb|Lists connected USB devices.
+# Network
+Show interfaces and IPs|ip addr|Modern replacement for ifconfig.
+Show interfaces (older)|ifconfig|May need the net-tools package.
+Check a host|ping -c 4 google.com|Sends 4 test packets. Firewalls may block ping.
+Show listening ports|ss -tuln|Lists listening TCP and UDP ports.
+Listening ports (older)|netstat -tuln|Same idea as ss.
+Log in remotely|ssh alex@server01|Opens a shell on server01.
+Copy to a server|scp app.conf alex@server01:/tmp/|Sends the file over SSH.
+Download a file|wget http://example.com/file.txt|Saves file.txt in the current folder.
+Call a URL|curl -I http://example.com|Shows only the response headers.
+# Redirection
+Read input from a file|sort < names.txt|sort reads its input from names.txt.
+Save output|df -h > disk.txt|Writes the result to disk.txt.|This overwrites the file.
+Append output|date >> run.log|Adds the date to the end of the log.
+Save errors only|find /etc -name "*.conf" 2> errors.txt|Error messages go to errors.txt.
+Save output and errors|./deploy.sh > deploy.log 2>&1|Both go to deploy.log.
+Same, shorter (Bash)|./deploy.sh &> deploy.log|Both go to deploy.log.
+Send errors with output|./deploy.sh 2>&1 | less|Lets you page through errors and output together.
+Write a message as an error|echo "Failed" 1>&2|Sends the text to the error stream.
+Throw output away|ping -c 1 server01 > /dev/null|Hides normal output; errors still show.
+Compare two command results|diff <(ls dir1) <(ls dir2)|Shows how the two file lists differ.
+# Variables
+Set a variable|export APP_ENV=staging|Programs started from this shell can read it.
+Show a variable|echo $APP_ENV|Prints staging.
+List variables|env|Shows all environment variables.
+Print variables|printenv HOME|Shows the value of HOME.
+List exported variables|export -p|Shows what is passed to child processes.
+Remove a variable|unset APP_ENV|The variable no longer exists.
+Set for one command|env APP_ENV=test ./run.sh|Only this run sees the value.
+# Users
+Who is logged in|who|Lists users and their terminals.
+Login history|last|Shows recent logins.
+Logged-in user details|finger|Needs the finger package.
+One user's details|finger alex|Shows information about alex.
+Create a user|sudo adduser sam|Debian and Ubuntu style.
+Add user to a group|sudo usermod -a -G docker sam|Keeps sam's other groups.|Do not leave out -a.
+Remove from a group|sudo deluser sam docker|Debian and Ubuntu style.
+Switch user|su - sam|Opens a shell with sam's environment.
+Lock a password|sudo passwd -l sam|Blocks password login.|SSH keys can still work.
+Delete a user|sudo userdel -r sam|Removes the account and home folder.|Back up needed files first.
+# Terminal keys
+Start / end of line|Ctrl+A / Ctrl+E|Jump to either end of a long command.
+Move by character|Ctrl+B / Ctrl+F|Back or forward one character.
+Move by word|Alt+B / Alt+F|Back or forward one word.
+Cut to start / end|Ctrl+U / Ctrl+K|Cuts from the cursor to that end.
+Cut previous word|Ctrl+W|Removes the word before the cursor.
+Paste cut text|Ctrl+Y|Puts back what you last cut.
+Clear screen|Ctrl+L|Same effect as typing clear.
+Search history|Ctrl+R|Type part of an old command, such as ssh.
+Leave history search|Ctrl+G|Cancels the search.
+Previous / next command|Ctrl+P / Ctrl+N|Steps through history.
+Interrupt a command|Ctrl+C|Stops a running ping, for example.
+# vi editor
+Return to command mode|Esc|Press this before typing the commands below.
+Insert before / after cursor|i / a|Starts typing mode.
+Insert at end of line|A|Useful for adding to a setting.
+New line below|o|Opens a line and starts typing.
+Overwrite text|R|Replaces characters until you press Esc.
+Delete a character|x|Removes the character under the cursor.
+Delete words|dw / 4dw|One word, or four words.
+Delete lines|dd / 3dd|The current line, or three lines.
+Delete to end of line|D|Keeps the text before the cursor.
+Change to end of line|C|Deletes the rest and starts typing.
+Change a word|cw|Deletes to the end of the word and starts typing.
+Change whole line|S|Clears the line and starts typing.
+Replace one character|r|Press r, then the new character.
+Substitute a character|s|Deletes it and starts typing.
+Switch letter case|~|a becomes A.
+Undo|u / U|Undo last change, or restore the current line.
+</script>
+<script>
+const more={"Show the logical path": "This is the default. It keeps symbolic link names in the path.", "Show the physical path": "Useful when checking which release folder a link really points to.", "List files": "ls prints a folder's contents. -l adds permissions, owner, group, size and modified time, and -h shows sizes as K, M or G. Useful for checking whether a config or log changed recently.", "Show hidden files": "Names beginning with a dot are hidden by default. -a reveals them, including . (this folder) and .. (the parent). Combine as ls -la for full details.", "Change folder": "cd changes the shell's working directory. cd .. goes up one level, cd ~ goes home and cd - returns to the previous folder.", "Show current folder": "pwd prints the full path you are in. Run it before any delete or copy that uses relative paths.", "Create a folder": "mkdir makes a new directory. Add -p to create missing parent folders too, for example mkdir -p backups/2026/dec.", "Create an empty file": "If the file is missing, touch creates it with no content. If it exists, only its timestamps change.", "Copy a file": "The first name is the source and the second is the destination. An existing destination is usually overwritten, so add -i to be asked first.", "Copy a folder": "-r copies recursively, meaning every subfolder and file. Add -p to keep ownership where permitted, permissions and timestamps.", "Rename a file": "mv within the same folder renames the file. An existing file with the new name is replaced unless you use -i.", "Move a file": "When the destination is an existing folder, the file keeps its name and moves into it. The trailing slash makes the command fail if that folder does not exist.", "Delete a file": "rm removes the file name from the system. Add -i to confirm each deletion.", "Delete without asking": "-f suppresses prompts and ignores files that do not exist. It is common in scripts, where a wrong variable can delete the wrong thing.", "Delete a folder": "-r removes the folder and everything below it. For an empty folder, rmdir is safer because it refuses to remove one that still has files.", "Create a shortcut link": "The order is target first, link name second. A symbolic link stores a path, so it breaks if the target moves. This pattern is often used to switch releases.", "Find files by name": "The first argument is where to start. -type f limits results to regular files and -name matches the file name. Quote the pattern so the shell does not expand it. Add -mtime -1 for files changed in the last 24 hours.", "Read a whole file": "cat suits short files. For long ones use less, where you can scroll, search with / and quit with q.", "Read the first lines": "Use head to check a file's header or format without opening all of it. -n sets the number of lines.", "Read the last lines": "The newest log entries are at the end. Use tail -f error.log to keep watching new lines while you reproduce a problem.", "Change permissions": "Permissions are read (r), write (w) and execute (x) for owner, group and others. The numeric form adds r=4, w=2, x=1, so chmod 755 means rwx for the owner and r-x for everyone else. -R applies changes to a whole tree.", "Change owner": "Only an administrator can give a file to another user. Use chown user:group file to set both, and -R for folders.", "Change group": "Changes which group the file belongs to. Group members then get the file's group permissions.", "Set default permissions": "umask lists the permissions to remove from new files and folders. It applies to the current shell, so put it in a startup file to keep it.", "Create an archive": "c creates, z compresses with gzip, v lists files as they are processed and f names the archive. f must be followed by the archive name.", "Extract an archive": "x extracts. List the contents first with tar -tzf logs.tar.gz. Add -C /path to extract somewhere else.", "Create a bzip2 archive": "j selects bzip2. It often makes smaller files than gzip but usually takes longer.", "Compress one file": "gzip works on single files, not folders. Add -k to keep the original, if your version supports it.", "Decompress a file": "-d reverses the compression. gunzip big.log.gz does the same. To read without unpacking, use zcat.", "Zip some files": "The archive name comes first, then the files to add. Zip files are convenient to share with Windows users.", "Zip a folder": "Without -r only the folder entry is added. Extract with unzip site.zip.", "List processes": "Columns include user, PID, %CPU, %MEM and the command. Filter with ps aux | grep nginx.", "Watch processes live": "The header shows load, CPU and memory. Inside top, press P to sort by CPU and M to sort by memory.", "Find a process ID": "pgrep matches process names. Add -a to see the command line too, and -f to match against the whole command line.", "Stop a process": "By default kill sends SIGTERM (15), which lets the program close files and exit properly.", "Force stop a process": "-9 sends SIGKILL, which the program cannot catch. Use it only when a normal kill does not work.", "Stop by name": "pkill signals every process whose name matches the pattern, so a short pattern can match more than you expect.", "Ignore letter case": "grep prints lines that match a pattern. -i helps when logs mix ERROR, Error and error.", "Hide matching lines": "-v inverts the match. Chain it to remove noise from a log before reading.", "Search a folder": "-r searches all files below the folder. Add -n to see where each match is. Use sudo if files are not readable.", "List matching files": "-l answers \"which files contain this?\" without printing the lines.", "Show line numbers": "-n makes it quick to jump to the line in an editor, for example vi +42 app.log.", "Match whole words": "-w requires the match to stand alone, which avoids false hits inside longer words.", "Count matching lines": "-c counts lines, not occurrences. A line with two matches counts once. A bare number such as 404 can also match sizes or addresses.", "Search two patterns": "Each -e adds a pattern, and a line matching any of them is shown. Add -i to ignore case.", "Lines after a match": "-A (after) is useful for stack traces, where the details follow the error line.", "Lines before a match": "-B (before) shows what happened leading up to a failure.", "Lines around a match": "-C (context) combines before and after.", "System details": "Helpful in bug reports. For the distribution name and version, read /etc/os-release.", "Current user": "Confirms which account you are using, especially after su or inside scripts. id also shows your groups.", "Free disk space": "Check the Use% and Mounted on columns. If writes fail but space is free, check inodes with df -i.", "Folder size": "-s gives a summary and -h readable units. To find large subfolders use du -h --max-depth=1 /var | sort -h.", "Memory use": "Look at the available column. Linux uses spare memory for cache, so a low free value alone is not a problem.", "Uptime": "Load averages cover 1, 5 and 15 minutes. Compare them with the number of CPU cores.", "CPU details": "Use it to check core count and virtualisation support before sizing services.", "PCI devices": "Add -k to see which kernel driver each device uses, which helps with network card problems.", "USB devices": "Lists vendor and product IDs. Run it before and after plugging in a device to see what appeared.", "Show interfaces and IPs": "Shows each interface, its state and its addresses. Related commands are ip route for the routing table and ip link for link state.", "Show interfaces (older)": "Still found on older systems. Prefer ip for new scripts.", "Check a host": "-c limits the number of packets. If an IP address answers but a name does not, check DNS.", "Show listening ports": "t is TCP, u is UDP, l is listening only and n shows numbers instead of names. Add p (with sudo) to see the owning process.", "Listening ports (older)": "From the net-tools package. Use it where ss is not available.", "Log in remotely": "The form is user@host. Use -p for a different port, -i to choose a key and -v to troubleshoot a failed login.", "Copy to a server": "The path after the colon is on the remote machine. Use -r for folders and capital -P for the port.", "Download a file": "Saves to disk. Add -c to resume an interrupted download.", "Call a URL": "-I requests headers only, so you can check the status code and redirects. Use -v for connection and TLS details.", "Read input from a file": "< connects a file to the command's input, as if you had typed its contents.", "Save output": "> creates the file or empties it before writing.", "Append output": ">> adds to the end and keeps what is already there.", "Save errors only": "2 is the error stream. Normal results still appear on screen.", "Save output and errors": "Order matters. First send output to the file, then point errors (2) to the same place as output (1).", "Same, shorter (Bash)": "A Bash shortcut. Scripts run by plain sh should use the longer form.", "Send errors with output": "A pipe carries only normal output unless you add 2>&1.", "Write a message as an error": "Use this in scripts so failure messages go where monitoring expects errors.", "Throw output away": "/dev/null discards anything written to it. This is handy when only success or failure matters.", "Compare two command results": "<( ) lets a command's output be read like a file. It works in Bash, not plain sh.", "Set a variable": "Do not put spaces around =. The value lasts for this shell session unless you add it to a startup file.", "Show a variable": "$ reads the value. An unset variable prints an empty line.", "List variables": "Useful for checking what a process will inherit. Take care when sharing output, as it may contain secrets.", "Print variables": "With a name it prints one value, and without a name it lists them all.", "List exported variables": "Shows variables marked for child processes, written as shell declarations.", "Remove a variable": "Removes it from the current shell only.", "Set for one command": "The value applies to that one run and your shell is left unchanged.", "Who is logged in": "Shows user, terminal and login time. w also shows what each user is running.", "Login history": "Reads the login records. Use last -n 10 to limit the list. Some newer distributions replace this tool.", "Logged-in user details": "Often not installed by default.", "One user's details": "Shows real name, home folder and shell. getent passwd alex works without extra packages.", "Create a user": "On Debian and Ubuntu, adduser asks for a password and details. On other systems use useradd -m, then passwd.", "Add user to a group": "-G sets supplementary groups and -a appends. The user must log in again for it to apply.", "Remove from a group": "On other distributions use gpasswd -d sam docker.", "Switch user": "The dash loads the target user's login environment.", "Lock a password": "Disables the password without deleting the account. To block the account fully, also expire it and review SSH keys.", "Delete a user": "-r removes the home folder and mail spool. Files elsewhere remain.", "Start / end of line": "Saves holding the arrow keys on long commands.", "Move by character": "Same as the left and right arrows.", "Move by word": "Some terminals need Alt set to send the Meta key.", "Cut to start / end": "The removed text can be pasted back with Ctrl+Y.", "Cut previous word": "Quick way to fix the last argument.", "Paste cut text": "This is the shell's own buffer, separate from the system clipboard.", "Clear screen": "Your command history is kept.", "Search history": "Press Ctrl+R again to step to older matches, then Enter to run.", "Leave history search": "Returns you to the line you had before searching.", "Previous / next command": "Same as the up and down arrows.", "Interrupt a command": "Sends an interrupt signal to the running program.", "Return to command mode": "vi has modes. Command mode runs actions and insert mode types text. Save and quit with :wq, or quit without saving with :q!.", "Insert before / after cursor": "i inserts before the cursor and a appends after it.", "Insert at end of line": "Jumps to the line end and starts typing.", "New line below": "Capital O opens a line above instead.", "Overwrite text": "Replace mode types over existing text.", "Delete a character": "Type a number first, such as 5x, to delete several.", "Delete words": "A number repeats the action.", "Delete lines": "Deleted lines can be pasted with p.", "Delete to end of line": "Same as d$.", "Change to end of line": "Same as c$.", "Change a word": "Place the cursor at the start of the word to replace all of it.", "Change whole line": "Same as cc.", "Replace one character": "You stay in command mode.", "Substitute a character": "Handy when one character must become several.", "Switch letter case": "The cursor moves on, so you can press it repeatedly.", "Undo": "Press u again in Vim to undo earlier changes. Ctrl+R redoes."};
+const info={"pwd": ["Print Working Directory", "pwd [-LP]", "Prints the folder you are currently in.", "-L logical path, keeping symbolic links (default); -P physical path, with links resolved", "A full path such as /home/alex", "If the folder was deleted or moved, run cd ~ and try again."], "ls": ["List", "ls [OPTION]... [FILE]...", "Lists files and folders.", "-l details; -a hidden files; -h readable sizes (with -l)", "File names, one per line with -l", "\"No such file or directory\": check the path with pwd."], "cd": ["Change Directory", "cd [DIRECTORY]", "Moves the shell to another folder.", ".. parent; ~ home; - previous folder", "Usually no output", "\"Permission denied\": check the folder's execute permission."], "mkdir": ["Make Directory", "mkdir [OPTION]... DIRECTORY...", "Creates folders.", "-p create parents; -m set mode", "No output on success", "\"File exists\": the name is taken."], "touch": ["Not an abbreviation", "touch [OPTION]... FILE...", "Updates timestamps and creates missing files.", "-a access time only; -m modification time only", "No output on success", "\"Permission denied\": check write access to the folder."], "cp": ["Copy", "cp [OPTION]... SOURCE DEST", "Copies files and folders.", "-r recursive; -i ask first; -p preserve attributes", "No output on success", "\"omitting directory\": add -r."], "mv": ["Move", "mv [OPTION]... SOURCE DEST", "Moves or renames.", "-i ask first; -n never overwrite", "No output on success", "\"No such file or directory\": check both paths."], "rm": ["Remove", "rm [OPTION]... [FILE]...", "Deletes files and folders.", "-r recursive; -f force; -i ask first", "No output on success", "\"Is a directory\": use -r after checking its contents."], "ln": ["Link", "ln [OPTION]... TARGET LINK_NAME", "Creates links.", "-s symbolic link", "No output on success", "\"File exists\": the link name is taken."], "find": ["Not an abbreviation", "find [PATH...] [EXPRESSION]", "Searches a folder tree.", "-name name; -type type; -mtime age; -size size", "One matching path per line", "Quote patterns such as \"*.log\"."], "cat": ["Concatenate", "cat [OPTION]... [FILE]...", "Prints and joins files.", "-n number lines", "The file's text", "Unreadable output suggests a binary file."], "head": ["Not an abbreviation", "head [OPTION]... [FILE]...", "Prints the start of a file.", "-n number of lines", "First 10 lines by default", "Check the file is not empty."], "tail": ["Not an abbreviation", "tail [OPTION]... [FILE]...", "Prints the end of a file.", "-n number of lines; -f follow", "Last 10 lines by default", "If a rotated log stops updating, try -F."], "chmod": ["Change Mode", "chmod [OPTION]... MODE[,MODE]... FILE...", "Changes permissions.", "-R recursive", "No output on success", "Only the owner or an administrator can change the mode."], "chown": ["Change Owner", "chown [OPTION]... [OWNER][:[GROUP]] FILE...", "Changes ownership.", "-R recursive", "No output on success", "\"Operation not permitted\": it usually needs sudo."], "chgrp": ["Change Group", "chgrp [OPTION]... GROUP FILE...", "Changes the group.", "-R recursive", "No output on success", "Check the group exists with getent group."], "umask": ["User file-creation mode mask", "umask [MASK]", "Sets which permissions new files do not get.", "-S symbolic display", "The current mask when run alone", "Add it to a startup file to keep it."], "tar": ["Tape Archive", "tar [OPTION...] [FILE]...", "Creates, lists and extracts archives.", "-c create; -x extract; -t list; -z gzip; -j bzip2; -v verbose; -f file", "File names when -v is used", "Make sure the archive name follows -f."], "gzip": ["GNU zip", "gzip [OPTION]... [FILE]...", "Compresses single files.", "-d decompress; -k keep original", "A .gz file replaces the original", "\"already exists\": move the old .gz file first."], "zip": ["Not an abbreviation", "zip [OPTIONS] ZIPFILE FILE...", "Creates zip archives.", "-r include folders", "A list of added files", "If zip is missing, install the zip package."], "ps": ["Process Status", "ps [OPTIONS]", "Shows a snapshot of processes.", "a all terminals; u user details; x without a terminal", "A table of processes", "Use ps aux, without a dash."], "top": ["Table of processes", "top [OPTIONS]", "Shows processes live.", "-u user; -p PID", "A refreshing screen", "Press q to quit."], "pgrep": ["Process grep", "pgrep [OPTIONS] PATTERN", "Finds process IDs by name.", "-a show command line; -f match full command", "Process IDs", "No output means nothing matched."], "kill": ["Not an abbreviation", "kill [OPTIONS] PID...", "Sends a signal to a process.", "-9 force; -15 terminate (default)", "No output on success", "\"No such process\": check the PID again."], "pkill": ["Process kill", "pkill [OPTIONS] PATTERN", "Signals processes by name.", "-f match full command; -u user", "No output on success", "Preview matches with pgrep."], "grep": ["Global Regular Expression Print", "grep [OPTION]... PATTERNS [FILE]...", "Prints lines that match a pattern.", "-i ignore case; -v invert; -r recursive; -n line numbers; -c count", "Matching lines", "No output means no match. Check the spelling or add -i."], "uname": ["Unix Name", "uname [OPTION]...", "Prints system information.", "-a all; -r kernel release", "One line of details", "For the distribution, read /etc/os-release."], "whoami": ["Who am I", "whoami", "Prints the effective user name.", "No common options", "A user name", "Under sudo it prints root."], "df": ["Disk Free", "df [OPTION]... [FILE]...", "Shows filesystem space.", "-h readable; -i inodes", "One row per filesystem", "Space free but writes fail: check df -i."], "du": ["Disk Usage", "du [OPTION]... [FILE]...", "Shows space used by files.", "-s total; -h readable", "Size followed by path", "\"Permission denied\": you may need sudo."], "free": ["Not an abbreviation", "free [OPTIONS]", "Shows memory use.", "-h readable", "Memory and swap rows", "Judge by the available column."], "uptime": ["Up time", "uptime [OPTIONS]", "Shows running time and load.", "-p readable duration", "Time, uptime, users and load", "Compare load with the CPU core count."], "lscpu": ["List CPU", "lscpu [OPTIONS]", "Shows CPU architecture.", "-e table view", "Labelled CPU details", "Virtual machines show virtual CPUs."], "lspci": ["List PCI", "lspci [OPTIONS]", "Lists PCI devices.", "-k kernel drivers; -v verbose", "One device per line", "If missing, install pciutils."], "lsusb": ["List USB", "lsusb [OPTIONS]", "Lists USB devices.", "-v verbose", "One device per line", "If missing, install usbutils."], "ip": ["Internet Protocol", "ip [OPTIONS] OBJECT COMMAND", "Shows and configures networking.", "addr addresses; route routes; link interfaces", "Interfaces and addresses", "An interface marked DOWN is not active."], "ifconfig": ["Interface Configuration", "ifconfig [INTERFACE]", "Older interface tool.", "-a all interfaces", "Interface details", "If missing, use ip addr."], "ping": ["Named after the sonar sound", "ping [OPTIONS] HOST", "Tests reachability.", "-c packet count", "Reply times and packet loss", "No reply can mean a firewall blocks it."], "ss": ["Socket Statistics", "ss [OPTIONS]", "Shows network sockets.", "-t TCP; -u UDP; -l listening; -n numeric; -p process", "One socket per line", "Use sudo to see all process names."], "netstat": ["Network Statistics", "netstat [OPTIONS]", "Older socket tool.", "-t TCP; -u UDP; -l listening; -n numeric", "One connection per line", "If missing, use ss."], "ssh": ["Secure Shell", "ssh [OPTIONS] USER@HOST", "Logs in to a remote machine.", "-p port; -i key; -v debug", "A remote shell prompt", "Run ssh -v to see where login fails."], "scp": ["Secure Copy", "scp [OPTIONS] SOURCE DEST", "Copies files over SSH.", "-r folders; -P port", "A transfer progress line", "Test the login with ssh first."], "wget": ["Web get", "wget [OPTION]... [URL]...", "Downloads files.", "-c resume; -O output name", "Progress and a saved file", "For HTTP 404, check the URL."], "curl": ["Client for URL", "curl [OPTIONS] URL", "Transfers data to or from a URL.", "-I headers; -v verbose; -o output file", "The response", "Use -v to inspect DNS, connection and TLS steps."], "env": ["Environment", "env [OPTION]... [NAME=VALUE]... [COMMAND]", "Shows or changes a command's environment.", "-i start empty; -u remove a variable", "Variables, or the command's output", "\"No such file or directory\": check the command name."], "printenv": ["Print Environment", "printenv [OPTION]... [VARIABLE]...", "Prints environment variables.", "No common options needed", "Variable values", "No output: the variable is not exported."], "export": ["Export", "export [-p] NAME[=VALUE]", "Passes variables to child processes.", "-p list exports", "No output when setting", "Remove spaces around =."], "echo": ["Echo", "echo [TEXT]...", "Prints text and variable values.", "-n no newline", "The text or value", "Empty line: the variable is unset."], "unset": ["Unset", "unset NAME...", "Removes variables.", "-v variable; -f function", "No output", "It affects only the current shell."], "who": ["Who is logged in", "who [OPTION]...", "Lists logged-in users.", "-b last boot", "User, terminal and time", "Empty output can occur in containers."], "last": ["Last logins", "last [OPTIONS] [USER]", "Shows login history.", "-n limit lines", "Recent sessions", "It may be missing on newer distributions."], "finger": ["Not an abbreviation", "finger [USER]", "Shows user information.", "-l long format", "User details", "Often needs installing."], "adduser": ["Add User", "sudo adduser USER", "Creates a user (Debian style).", "--disabled-password no password", "Prompts for details", "On other systems use useradd."], "usermod": ["User Modify", "usermod [OPTIONS] LOGIN", "Changes an account.", "-a append; -G groups", "No output on success", "Log in again to get new groups."], "deluser": ["Delete User", "sudo deluser USER [GROUP]", "Removes a user or membership.", "--remove-home delete home folder", "A confirmation message", "It is mainly a Debian-style tool."], "su": ["Substitute User", "su [OPTIONS] [-] [USER]", "Switches user.", "- login environment", "A new shell", "\"Authentication failure\": check the target password."], "passwd": ["Password", "passwd [OPTIONS] [LOGIN]", "Manages passwords.", "-l lock; -u unlock", "A status message", "Changing another user's password needs sudo."], "userdel": ["User Delete", "userdel [OPTIONS] LOGIN", "Deletes an account.", "-r remove home folder", "No output on success", "\"user is currently used by process\": end the session first."]};
+const checked=["pwd", "ls", "mkdir", "touch", "cp", "mv", "rm", "ln", "find", "cat", "head", "tail", "chmod", "chown", "chgrp", "tar", "gzip", "zip", "ps", "top", "pgrep", "kill", "pkill", "grep", "uname", "whoami", "df", "du", "free", "uptime", "lscpu", "wget", "curl", "env", "printenv", "who", "last", "usermod", "su", "passwd", "userdel"];
+const refs={find:'https://man7.org/linux/man-pages/man1/find.1.html',chmod:'https://man7.org/linux/man-pages/man1/chmod.1.html',tar:'https://man7.org/linux/man-pages/man1/tar.1.html'};
+function card(k){
+ const [full,syn,desc,opts,out,fix]=info[k],c=document.createElement('section');c.className='item';
+ const add=(t,v,cls)=>{const d=el('div',cls);d.append(el('b',null,t+': '),document.createTextNode(v));c.append(d)};
+ c.append(el('h3',null,k));add('Full form',full);add('Description',desc);add('Common options',opts);add('Troubleshooting',fix);
+ c.append(el('b',null,'Examples'));return c;
+}
+const groups=[];
+for(const l of document.getElementById('data').textContent.trim().split('\n')){
+ if(l.startsWith('# ')){groups.push({name:l.slice(2),items:[]});continue}
+ // pipes inside commands are written with spaces around them
+ const p=l.replace(' 2>&1 | less',' 2>&1 \u0001 less').split('|').map(s=>s.replace('\u0001','|'));
+ groups.at(-1).items.push(p);
+}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const list=document.getElementById('list'),chips=document.getElementById('chips'),q=document.getElementById('q');
+let topic='All';
+function draw(){
+ list.replaceChildren();const cards={};const s=q.value.trim().toLowerCase();let n=0;
+ for(const g of groups){
+  if(!s&&topic!=='All'&&g.name!==topic)continue;
+  const hits=g.items.filter(i=>(g.name+' '+i.join(' ')+' '+more[i[0]]+' '+(info[i[1].replace(/^sudo /,'').split(' ')[0]]||[]).join(' ')).toLowerCase().includes(s));
+  if(!hits.length)continue;
+  list.append(el('h2',null,g.name));
+  for(const [what,cmd,ex,warn] of hits){
+   n++;const a=el('div','item'),c=el('div','cmd'),code=el('code',null,cmd);
+   c.append(code);
+   if(!/keys|vi /.test(g.name)){const b=el('button',null,'Copy');
+    b.onclick=()=>{const sel=()=>{getSelection().selectAllChildren(code);b.textContent='Selected'};
+     navigator.clipboard?navigator.clipboard.writeText(cmd).then(()=>b.textContent='Copied',sel):sel();
+     setTimeout(()=>b.textContent='Copy',1500)};c.append(b)}
+   a.append(el('div','what',what),c,el('div','ex','Example: '+ex),el('div',null,more[what]));
+   const key=cmd.replace(/^sudo /,'').split(' ')[0];
+   if(info[key]&&!/keys|vi |Redirection/.test(g.name)){if(!cards[key]){cards[key]=card(key);list.append(cards[key])}a.className='task';cards[key].append(a)}else list.append(a);
+   if(warn)a.append(el('div','warn','Caution: '+warn));
+  }
+ }
+ if(!n)list.append(el('p','sub','No match. Try a shorter word, such as "file" or "user".'));
+}
+for(const name of ['All',...groups.map(g=>g.name)]){
+ const b=el('button',null,name);b.setAttribute('aria-pressed',name===topic);
+ b.onclick=()=>{topic=name;q.value='';for(const c of chips.children)c.setAttribute('aria-pressed',c===b);draw();scrollTo(0,0)};
+ chips.append(b);
+}
+q.oninput=draw;
+let size=17;try{size=+localStorage.getItem('size')||17}catch(e){}
+const setSize=d=>{size=Math.min(23,Math.max(15,size+d));document.documentElement.style.setProperty('--size',size+'px');try{localStorage.setItem('size',size)}catch(e){}};
+document.getElementById('plus').onclick=()=>setSize(2);document.getElementById('minus').onclick=()=>setSize(-2);setSize(0);
+draw();
+</script>
